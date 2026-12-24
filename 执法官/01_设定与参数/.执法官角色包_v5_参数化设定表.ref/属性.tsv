@@ -1,0 +1,16 @@
+﻿字段	名称	初值	单位或范围	来源
+vision	视野半径	8	格	原设
+attention	注意力广度	8	点	原设
+memory	记忆力	6	点	原设
+energy	体力	100	0–100	原设
+cash	金钱	50	币	原设
+crisis	职业危机	20	0–100	原设
+trust	警犬信任	90	0–100	原设
+satiety	犬饱腹度	70	0–100	补充
+training	训练次数	0	0–10	补充
+salary	日底薪	12	币	补充
+bonus	结案奖励	8	币	补充
+repairPay	修复奖励	5	币	补充
+walk	巡逻速度	1	格/秒	补充
+run	追踪速度	2	格/秒	补充
+hold	限制行动	2	游戏小时	补充
