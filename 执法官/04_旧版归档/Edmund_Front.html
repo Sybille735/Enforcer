@@ -1,0 +1,90 @@
+<!doctype html><html lang="zh"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>埃德蒙 · 正面动作图鉴</title>
+<style>*{box-sizing:border-box}body{margin:auto;max-width:960px;padding:3vh 3vw;color:#292941;font:15px system-ui}header,nav,footer{display:flex;align-items:center;gap:9px;flex-wrap:wrap}header{justify-content:space-between;border-bottom:2px solid}h1{font-size:22px}small{font:bold 12px monospace;letter-spacing:2px}canvas{display:block;width:min(100%,76vh);margin:auto;image-rendering:pixelated}button,select{font:inherit;border:1px solid #cccbd6;border-radius:7px;background:white;color:inherit;padding:8px 11px;cursor:pointer}button:hover{border-color:#7253a0}.on,#play{background:#302d49;color:white}input{flex:1;min-width:75px;accent-color:#745ca0}section{display:grid;grid-template-columns:repeat(5,1fr);gap:7px;margin:18px 0}section button{text-align:left}i{font:12px monospace;opacity:.65;margin-right:8px}footer{justify-content:space-between}body.only{padding:0;max-width:none}body.only :is(header,nav,footer,section){display:none}body.only canvas{width:100%}@media(max-width:650px){section{grid-template-columns:repeat(3,1fr)}button,select{font-size:13px;padding:7px 5px}header small{display:none}}</style>
+<header><h1>埃德蒙与机械三头犬</h1><small>EDMUND BLACK / FRONT VIEW</small></header><canvas width="128" height="76" id="sprite"></canvas>
+<nav><button id="play">暂停</button><strong id="label"></strong><input id="slider" type="range" min="0" max="4999" aria-label="时间轴"><select id="speed" aria-label="速度"><option value=".5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option></select><button id="cycle">自动轮播</button></nav>
+<section id="grid"></section><footer><button id="png">保存当前帧 · 透明 PNG</button><button id="sheet">保存当前动作 · 40 帧精灵图</button></footer>
+<script>
+const $=id=>document.getElementById(id),cv=$('sprite'),g=cv.getContext('2d'),names='待机 行走 奔跑 观察扫描 抓捕上铐 喂食 训练 修复 坐下 睡眠 抚摸警犬 切换镰刀 镰刀攻击'.split(' '),S=Math.sin,C=Math.cos,R=Math.round
+let a=0,t=0,run=true,auto=false,prev=performance.now()
+const ink='#211c38',navy='#383960',blue='#58669a',lit='#869bd1',gold='#ffbe5a',cream='#fff1bc',red='#de5264',cyan='#69fff1',ice='#bcf6ff',steel='#7086aa',skin='#ffd6aa'
+function r(x,y,w,h,c=ink){g.fillStyle=c;g.fillRect(R(x),R(y),R(w),R(h))}
+function l(x,y,u,v,n,c=ink){let m=Math.ceil(Math.hypot(u-x,v-y))||1;for(let j=0;j<=m;j++)r(x+(u-x)*j/m-Math.floor(n/2),y+(v-y)*j/m-Math.floor(n/2),n,n,c)}
+function q(x,y,w,h,c){r(x+1,y,w-2,h);r(x,y+1,w,h-2);r(x+1,y+1,w-2,h-2,c)}
+function e(x,y,z=t){let f=Math.max(0,Math.min(1,(z-x)/(y-x)));return f*f*(3-2*f)}
+function art(x,y,s,p){s.split('/').forEach((row,j)=>[...row].forEach((v,i)=>{if(p[v])r(x+i,y+j,1,1,p[v])}))}
+const hood='.........####........./.......##hhh##......./......#hbbbbb##....../.....#hbbbbbnnn#...../....#hbbbg bnnnnn#..../...#hbbbgwgnnnnnn#.../..#hbbbnn#nnnnnnnn#../..#bbnn#####nnnnnn#../.#bbn#########nnnnn#./.#bn#############nn#./#bb###############nn#/#bn###############nn#/#bn###############nn#/#bn###############nn#/#bn###############nn#/.#bn#############nn#./..#nn###########nn#../...##rrrrgggrrrr##.../.....###########.....'.replace(' ','')
+const pal={'#':ink,h:lit,b:blue,n:navy,g:gold,w:cream,r:red}
+function dog(x){
+let u=t%2.5,f=e(.68,1.57,u),jump=a===6?4*f*(1-f):0,low=a===8||a===9,feed=a===5?e(.7,1.2)-e(4,4.6):0,pet=a===10?e(.5,1)-e(4,4.6):0,walk=a===1||a===2,w=t*(a===2?15:8),y=R(53-19*jump+(low?6:0)+(walk?Math.abs(S(w))*2:0)+(a===6?3*(e(.4,.56,u)-e(.56,.7,u)+e(1.57,1.7,u)-e(1.7,1.95,u)):0))
+l(x+6,y,x+16+2*S(t*7),y-3+4*S(t*(pet?16:6)),3);r(x+15+2*S(t*7),y-4+4*S(t*(pet?16:6)),2,2,gold)
+for(let j of [-1,1]){let b=y+(low?3:9)-jump*4-(walk?Math.max(0,j*4*S(w)):0);l(x+j*5,y,x+j*6,b-1,5);q(x+j*6-3,b-2,7,4,steel);r(x+j*6-1,b,1,1,ice)}
+q(x-9,y-6,19,13,navy);r(x-6,y+1,13,2,red);r(x-1,y+1,3,4,gold)
+for(let j of [-1,1,0]){
+let X=x+j*(11-2*pet)+(a===3?R(2*S(t*3+j)):0),Y=R(y-(j?6:11)+(low?2:0)+S(t*4+j)+feed*(j?5:10)-pet*2-jump*2)
+l(x+j*6,y,X,Y,6)
+art(X-6,Y-7,'#...........#/##.........##/#b#.......#b#/#bb#######bb#/#nhhbbbbbbbn#/#bhbbbnnbbbn#/#bn#######nb#/#n#########n#/#n#########n#/.#nbbwwwbbn#./..#bb###bb#../...#wwwww#.../....#####....',{'#':ink,h:ice,b:steel,n:navy,w:'#d6e2ed'})
+for(let k of [-1,1])r(X+3*k-1,Y,2,low?1:2,[gold,cyan,'#ff8595'][j+1])
+if(a===3){let z=X+R(6*S(t*3+j));r(z,Y-5,1,10,cyan);r(z-1,Y-5,3,1,ice)}
+}
+}
+function weapon(x,y,ang,k,b){
+let X=x+C(ang)*(12+15*k),Y=y+S(ang)*(12+15*k)
+l(x-C(ang)*(3+6*k),y-S(ang)*(3+6*k),X,Y,3);l(x,y,X,Y,1,steel)
+for(let d of [4,11+15*k])r(x+C(ang)*d-1,y+S(ang)*d-1,3,2,gold)
+if(b>0){
+let pt=(u,v)=>[X+b*(S(ang)*u+C(ang)*v),Y+b*(-C(ang)*u+S(ang)*v)]
+for(let pass=0;pass<2;pass++)for(let i=0;i<=26;i++){let z=i/26,h=6*z-19*z*z,P=pt(i,h),Q=pt(i,h-5*(1-z));if(!pass)l(...P,...Q,3);else{l(...P,...Q,1,lit);r(...Q,1,1,cyan)}}
+q(X-2,Y-2,5,5,gold);r(X,Y,1,1,cream)}
+}
+function draw(){
+g.clearRect(0,0,128,76)
+let x=a===4?82:a===10?72:a>=11?62:79,walk=a===1||a===2,w=t*(a===2?15:8),sleep=a===9,sit=a===8,pat=a===10?e(.35,.94)-e(4,4.7):0,feed=a===5?e(.1,.75)-e(4,4.7):0,charge=a===12?e(.3,1.36)-e(1.36,2.08):0,cut=a===12?e(1.36,2.08)-e(2.7,4.45):0
+dog(a>=11?103:a===4?24:a===10?50:a===5?46:40)
+if(a===4){q(51,40,15,20,'#b95a54');q(49,29,19,15,skin);r(49,30,19,6,navy);r(48,34,21,3);r(50,38,17,3);r(54,39,2,1,cream);r(61,39,2,1,cream)
+for(let j of [-1,1]){r(56+j*4,59,5,5);q(56+j*4,48,5,9,skin);if(t>2+j*.68){r(56+j*4,50,5,3);r(56+j*4,51,5,1,gold)}}if(t>2.68)r(57,51,4,1,steel)}
+if(sit||sleep){q(x-13,54,27,5,'#b6714e');r(x-11,59,3,5);r(x+8,59,3,5)}
+let y=R(44+(walk?2*Math.abs(S(w)):S(t*3)*.65)+(sit||sleep?5:0)+3*feed+3*pat+3*cut)
+x+=R(-3*pat-2*feed+2*charge-3*cut)
+for(let j of [-1,1]){let X=x+5*j,Y=62-(walk?Math.max(0,j*5*S(w)):0)-(sit||sleep?2:0);r(X-2,y+7,5,Y-y-7);q(X-3,Y-3,7,5,navy);r(X-2,Y-2,4,1,blue)
+l(x+j*6,y,x+j*(10+(a===2?4:0)),y+12,5);l(x+j*6,y,x+j*(10+(a===2?4:0)),y+11,2,blue)}
+q(x-8,y-5,17,17,navy);r(x-5,y-3,4,13,blue);r(x-7,y+6,15,3);r(x-2,y+6,5,3,gold);r(x-1,y+7,3,1)
+for(let j of [-1,1]){r(x+3*j,y,1,2,gold);r(x+3*j,y+3,1,2,gold)}
+let dx=a===3?R(2*S(3*t)):a===6||pat?-1:0,H=y-21+(sleep?3:0)
+art(x-10+dx,H,hood,pal)
+for(let j of [-1,1]){let X=x+dx+j*4-1;r(X,H+12,3,sleep||t%2.5>2.39?1:3,cyan);if(!sleep)r(X,H+12,2,1,ice)}
+if(sleep){for(let i=0;i<2;i++)art(x+12+6*i,H+4-5*i-R(t*2)%4,'####/...#/..#./.#../####',pal)}
+let u=t%2.5,up=e(.32,.84,u)-e(1.16,1.8,u)
+for(let j of [-1,1]){
+let A=x+j*10,B=y+8+(walk?j*4*S(w):0),ang=-1.3,k=0,b=0
+if(sit||sleep){A=x+j*4;B=y+6}
+if(j<0){
+if(a===10){A-=pat*9;B-=pat*(22+1.4*S(t*6))}
+if(a===6){A-=5;B-=5+12*up;weapon(A,B,-3.3+1.03*up,0,0)}
+if(a===4){let p=e(.35,1.26)-e(3.2,4);A+=(52+8*e(1.64,2.55)-A)*p;B-=p*4}
+if(a===5){A-=9;B-=3-10*feed}
+if(a===7){A-=6;B-=7+5*S(t*10);l(A,B,A-6,B-3,2,gold);q(A-10,B-7,6,8,steel)}
+}else{
+if(a>=11){let lift=a===12?1:e(.15,1.2);k=a===12?1:e(1.05,2.3);b=a===12?1:e(2.1,3.4);A+=4*lift+3*charge-26*cut;B-=8*lift+5*charge+6*cut;ang=-.18-1.32*lift+1.05*charge-2.07*cut
+if(cut>0&&cut<1&&t<2.1)for(let i=1;i<18;i++)r(A+30*C(ang+i*.045),B+30*S(ang+i*.045),2,2,i<10?cyan:blue)
+weapon(A,B,ang,k,b)}
+if(a<3)weapon(A,B,-.6,0,0)
+}
+l(x+j*8,y,A,B,6);l(x+j*8,y,A,B,4,navy);q(A-2,B-2,5,5,cream);q(x+j*9-3,y-3,7,5,gold);r(x+j*9-2,y-2,4,1,cream)
+}
+if(a===5){let Z=48+10*feed;q(33,Z,27,7,red);r(34,Z+1,25,2,gold);r(37,Z,19,2,'#9a513b');r(44,Z+3,5,2,cream)}
+if(a===7){q(x-33,52,17,12,'#ab6543');l(x-31,54,x-19,61,2,gold);q(x+13,55,15,9,red);r(x+14,58,13,2,gold);if(S(t*10)<-.6)r(x-30,49,2,2,gold)}
+}
+function ui(){$('play').textContent=run?'暂停':'播放';$('cycle').classList.toggle('on',auto);$('label').textContent=names[a];[...$('grid').children].forEach((z,j)=>z.classList.toggle('on',a===j))}
+function choose(j,m=true){a=(j+13)%13;t=0;run=true;if(m)auto=false;ui();draw()}
+names.forEach((n,j)=>{let z=document.createElement('button');z.innerHTML='<i>'+String(j+1).padStart(2,'0')+'</i>'+n;z.onclick=()=>choose(j);$('grid').append(z)})
+$('slider').oninput=o=>{t=o.target.value/1000;run=false;draw();ui()}
+$('play').onclick=()=>{run=!run;ui()}
+$('cycle').onclick=()=>{auto=!auto;run=true;ui()}
+function save(sheet){let out=document.createElement('canvas'),old=t;out.width=sheet?1024:128;out.height=sheet?380:76;let ctx=out.getContext('2d');for(let j=0;j<(sheet?40:1);j++){if(sheet)t=j/8;draw();ctx.drawImage(cv,j%8*128,Math.floor(j/8)*76)}t=old;draw();let link=document.createElement('a');link.download=names[a]+(sheet?'_8x5':'')+'.png';link.href=out.toDataURL();link.click()}
+$('png').onclick=()=>save(false);$('sheet').onclick=()=>save(true)
+let params=new URLSearchParams(location.search);if(params.has('only'))document.body.classList.add('only')
+choose(Math.max(0,names.indexOf(params.get('action'))))
+function frame(now){if(run){t+=Math.min(.08,(now-prev)/1000)*$('speed').value;if(t>=5){if(auto||a===11)choose(a+1,false);else t%=5}draw();$('slider').value=t*1000}prev=now;requestAnimationFrame(frame)}
+requestAnimationFrame(frame)
+</script></html>
+
